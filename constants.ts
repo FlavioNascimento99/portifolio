@@ -37,6 +37,28 @@ export const PROJECTS: Project[] = [
                     "WebSocket",
                     "Vitest",
                   ],
+    media: [
+      {
+        type: 'image',
+        url: '/assets/projects/pipeboard/inicio.png',
+        alt: 'Pipeboard: página inicial com as pendências de cada board por coluna e projeto'
+      },
+      {
+        type: 'image',
+        url: '/assets/projects/pipeboard/card.png',
+        alt: 'Pipeboard: card aberto com editor Markdown e comentários'
+      },
+      {
+        type: 'image',
+        url: '/assets/projects/pipeboard/configuracoes.png',
+        alt: 'Pipeboard: configurações com tema e passo a passo para conectar um agent via MCP'
+      },
+      {
+        type: 'image',
+        url: '/assets/projects/pipeboard/login.png',
+        alt: 'Pipeboard: tela de login'
+      }
+    ],
     color:        "bg-neo-green"
   },
   {
