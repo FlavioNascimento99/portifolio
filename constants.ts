@@ -19,110 +19,25 @@ export const ABOUT_TEXT = [
 
 export const PROJECTS: Project[] = [
   {
-    id:           1,
-    title:        "VERITAS",
-    subtitle:     "Sistema de Gerenciamento de Processos Universitários",
-    description:  "Aplicação de criaçao e acompanhamento de Processos internos no contexto universitário, atribuição de tarefas à outros usuários, deferimento, anexo de documentos em PDF e acompanhamento do progresso.",
-    fullDescription: "VERITAS é uma aplicação robusta desenvolvida com Java 21 e Spring Boot, projetada para gerenciar fluxos de processos internos em ambientes universitários. O sistema permite criar, monitorar e acompanhar processos, atribuir tarefas para diferentes usuários, implementar workflows de deferimento, anexar documentos em PDF e acompanhar o progresso em tempo real. O frontend utiliza Tailwind CSS para uma interface moderna e responsiva, enquanto o Thymeleaf gerencia a renderização server-side. A persistência de dados é garantida por PostgreSQL.",
+    id:           9,
+    title:        "Pipeboard",
+    subtitle:     "Board Kanban colaborativo que agentes de IA leem e escrevem",
+    link:         "https://pipeboard.oflavionascimento.space",
+    description:  "Board kanban self-hosted, alternativa ao Padlet, em que pessoas e agentes de IA trabalham nos mesmos cards via MCP e REST, com atualização em tempo real e webhooks assinados para avisar outros sistemas.",
+    fullDescription: "Pipeboard nasceu para substituir o Padlet como lista de tarefas compartilhada entre mim e meus agentes. Roda inteiro em Cloudflare Workers com um único Durable Object como fonte da verdade, em SQLite, o que elimina servidor e banco para operar. Cada board tem colunas, projetos coloridos, checklist e comentários; o owner convida membros por link de uso único e controla papéis. Agentes conectam por um servidor MCP com token próprio e agem como o usuário que os criou, criando cards, movendo, comentando e até arquivando projetos. Toda mutação é transmitida por WebSocket para os clientes abertos e enfileirada como webhook assinado com HMAC, numa fila persistente processada pelo alarm do Durable Object, com reentrega em backoff e entrega at-least-once. O frontend em React, TanStack Query e dnd-kit segue uma linguagem neo-brutalista com modo escuro.",
     techStack:    [
-                    "Java 21",
-                    "Spring Boot",
-                    "Spring Data JPA",
-                    "Spring Security",
-                    "Tailwind CSS",
-                    "Thymeleaf", 
-                    "PostgreSQL", 
-                  ],
-    media: [
-      {
-        type: 'image',
-        url: '/assets/projects/veritas/dashboard-coordenador.png',
-        alt: 'VERITAS: dashboard do coordenador com processos pendentes de distribuição'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/veritas/processo-votacao.png',
-        alt: 'VERITAS: detalhe do processo com votação do colegiado'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/veritas/dashboard-estudante.png',
-        alt: 'VERITAS: dashboard do estudante com seus processos'
-      }
-    ],
-    color:        "bg-neo-blue"
-  },
-  {
-    id:           2,
-    title:        "Czar Management",
-    subtitle:     "Plataforma de Gerenciamento de Projetos Ágil",
-    link:         "https://czar.contato-nascimento-dev.workers.dev/",
-    description:  "Aplicação de criação e gerenciamento de serviços, pensado para um cenário de desenvolvimento de software, criando grupos, etapas, tarefas, atribuição de tarefas à outros usuários, anexo de documentos em PDF e acompanhamento do progresso.",
-    fullDescription: "Czar Management é uma plataforma completa de gerenciamento de projetos desenvolvida com Ruby on Rails. Permite que equipes criem grupos de trabalho, definam etapas de projeto, criem e gerenciem tarefas, atribuam responsabilidades aos membros da equipe, compartilhem documentos em PDF e acompanhem o progresso em tempo real. O sistema foi dockerizado para facilitar deployment e utiliza SQLite3 como banco de dados local. A interface é construída com Bootstrap, oferecendo uma experiência intuitiva e responsiva. Executado em ambiente WSL para máxima flexibilidade.",
-    techStack:    [
-                    "Ruby",
-                    "On Rails",
-                    "SQLite3",
-                    "Bootstrap",
-                    "WSL",
-                    "Docker",
-                  ],
-    media: [
-      {
-        type: 'image',
-        url: '/assets/projects/czar-management/dashboard.png',
-        alt: 'Czar Management: dashboard com projetos recentes e tarefas atribuídas'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/czar-management/kanban.png',
-        alt: 'Czar Management: quadro kanban do projeto'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/czar-management/projeto.png',
-        alt: 'Czar Management: página do projeto com membros, métricas e tarefas'
-      }
-    ],
-    color:        "bg-neo-pink"
-  },
-  {
-    id:           8,
-    title:        "Czar Documents",
-    subtitle:     "Plataforma de Escrita, Organização e Publicação de Documentos",
-    link:         "https://czar-documents.contato-nascimento-dev.workers.dev/",
-    description:  "Editor de documentos com autosave, pastas aninhadas, tipos, compartilhamento por papel (editor ou leitor), publicação por link público e busca full-text entre documentos e pessoas.",
-    fullDescription: "Czar Documents é a base de conhecimento do ecossistema Czar. O editor rich-text em TipTap salva sozinho com autosave debounced, os documentos se organizam em pastas aninhadas carregadas sob demanda e em tipos, e o dono compartilha cada um como editor ou leitor, publica uma versão somente leitura por link público e lista o que publicou no próprio perfil. O backend é um monólito modular em Go: PostgreSQL como fonte da verdade, Elasticsearch como índice de busca derivado e reconstruível, Redis para cache e rate limit, e armazenamento compatível com S3 para imagens enviadas por URL pré-assinada. Toda autorização acontece no servidor. O frontend em React, TypeScript, TanStack Query e Tailwind CSS compartilha a mesma linguagem visual do Czar Management.",
-    techStack:    [
-                    "Go",
-                    "React",
                     "TypeScript",
-                    "TipTap",
+                    "Cloudflare Workers",
+                    "Durable Objects",
+                    "SQLite",
+                    "Hono",
+                    "MCP",
+                    "React",
                     "TanStack Query",
-                    "Tailwind CSS",
-                    "PostgreSQL",
-                    "Elasticsearch",
-                    "Redis",
-                    "Docker",
+                    "WebSocket",
+                    "Vitest",
                   ],
-    media: [
-      {
-        type: 'image',
-        url: '/assets/projects/czar-documents/documentos.png',
-        alt: 'Czar Documents: lista de documentos com pastas, tipos e visibilidade'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/czar-documents/documento.png',
-        alt: 'Czar Documents: visualização de um documento publicado'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/czar-documents/editor.png',
-        alt: 'Czar Documents: editor rich-text com autosave'
-      }
-    ],
-    color:        "bg-neo-pink"
+    color:        "bg-neo-green"
   },
   {
     id:           3,
@@ -228,7 +143,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id:           7,
-    title:        "Plataforma de Voz",
+    title:        "VoiceX",
     subtitle:     "Chamadas de voz sobre WhatsApp controladas por API",
     description:  "Motor de chamadas que origina e conduz audio por WhatsApp via API REST, com o audio trafegando por WebSocket ate um agente de IA.",
     fullDescription: "PROBLEMA — a operacao dependia de um trunk SIP contratado para falar com o cliente, com custo fixo e uma stack de telefonia inteira para manter. RESTRICAO — o canal de destino nao oferece API de voz publica, e as credenciais de sessao sao insubstituiveis: perder o arquivo significa perder o numero. DECISAO — abandonar SIP e originar a chamada por HTTP, mantendo o audio num WebSocket separado do controle, o que deixou o motor de chamada independente de quem consome o audio do outro lado. MECANISMO — quatro entregaveis independentes (servidor, adaptador para a plataforma de agentes, painel e automacao de backup), audio fixado em PCM 16 bits mono a 16 kHz por imposicao do transporte, e schema idempotente que se aplica sozinho a cada boot sob advisory lock, dispensando ferramenta de migracao. TRADE-OFF — a dependencia de WhatsApp e vendorizada com correcoes locais e carrega um binario WASM, o que prende a imagem a uma base glibc e a um teto alto de memoria; em troca, o custo de telefonia saiu da conta.",
@@ -250,10 +165,7 @@ export const PROJECTS: Project[] = [
 
 
 export const GITHUB_LINKS: Record<number, string> = {
-  1: "https://github.com/FlavioNascimento99/veritas",
-  2: "https://github.com/FlavioNascimento99/czar_management",
   3: "https://github.com/FlavioNascimento99/broadcast_application",
-  8: "https://github.com/FlavioNascimento99/czar-documents",
 };
 
 export const EXPERIENCES: Experience[] = [
