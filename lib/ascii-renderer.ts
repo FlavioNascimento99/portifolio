@@ -100,8 +100,12 @@ export class AsciiRenderer {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const angleY = time * frame.motion.rotationY + this.pointer.x * .14;
-    const angleX = time * frame.motion.rotationX + this.pointer.y * .1;
+    const angleY = frame.motion.orientation === 'sway'
+      ? Math.sin(time * .32) * frame.motion.rotationY + this.pointer.x * .14
+      : time * frame.motion.rotationY + this.pointer.x * .14;
+    const angleX = frame.motion.orientation === 'sway'
+      ? Math.sin(time * .24 + 1.1) * frame.motion.rotationX + this.pointer.y * .1
+      : time * frame.motion.rotationX + this.pointer.y * .1;
     const angleZ = Math.sin(time * frame.motion.rollFrequency) * frame.motion.rollAmplitude;
     const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
     const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
@@ -122,7 +126,20 @@ export class AsciiRenderer {
       return { x: this.width / 2 + finalX * scale * perspective, y: this.height / 2 + finalY * scale * perspective, depth, brightness, accent: point.accent, steam: point.steam };
     }).sort((a, b) => a.depth - b.depth);
 
-    for (const point of projected) {
+    let drawable = projected;
+    if (frame.scene !== 'torus') {
+      // Opaque scenes keep the nearest projected sample per character cell.
+      // This prevents rear surfaces from filling the same glyph grid as the front.
+      const nearest = new Map<string, typeof projected[number]>();
+      for (const point of projected) {
+        const key = `${Math.floor(point.x / cell)}:${Math.floor(point.y / cell)}`;
+        const previous = nearest.get(key);
+        if (!previous || point.depth > previous.depth) nearest.set(key, point);
+      }
+      drawable = Array.from(nearest.values()).sort((a, b) => a.depth - b.depth);
+    }
+
+    for (const point of drawable) {
       const index = Math.min(ramp.length - 1, Math.floor(point.brightness * (ramp.length - 1)));
       ctx.fillStyle = point.accent ? '#E2231A' : `rgba(229,229,224,${.52 + point.brightness * .48})`;
       if (point.steam && index < 3) continue;

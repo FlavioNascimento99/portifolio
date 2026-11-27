@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { ABOUT_TEXT, EXPERIENCES, GITHUB_LINKS, PROJECTS, SKILLS } from './constants';
 import { asciiMotionConfig } from './lib/ascii-motion';
-import { AsciiRenderer } from './lib/ascii-renderer';
-import { chapterSceneRegistry, type ChapterKey, type SceneKey } from './lib/ascii-scenes';
+import { createAsciiEngine } from './ascii-reference/ascii-engine.mjs';
+import { type ChapterKey } from './lib/ascii-scenes';
 import './index.css';
 
 const chapters: { id: ChapterKey; label: string; title: string; note: string }[] = [
@@ -15,15 +15,26 @@ const chapters: { id: ChapterKey; label: string; title: string; note: string }[]
 
 type ExperienceLocation = { chapter: ChapterKey; context: string | null };
 
+type SceneKey = 'torus' | 'arch' | 'server' | 'architecture' | 'network' | 'coffee' | 'thinkpad';
+type AsciiEngine = ReturnType<typeof createAsciiEngine>;
+const chapterScenes: Record<ChapterKey, SceneKey> = {
+  home: 'thinkpad',
+  about: 'arch',
+  engineering: 'architecture',
+  projects: 'network',
+  contact: 'coffee',
+};
+const coffeeReferences = EXPERIENCES.find(experience => experience.company === 'Freelancer')?.techStack.slice(0, 6) ?? [];
+
 function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused: boolean; reducedMotion: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rendererRef = useRef<AsciiRenderer | null>(null);
+  const rendererRef = useRef<AsciiEngine | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     try {
-      const renderer = new AsciiRenderer(canvas);
+      const renderer = createAsciiEngine(canvas, { initialScene: scene, speed: 1.6, scale: 0.85, glyph: 7, ambient: 0.28 });
       rendererRef.current = renderer;
       return () => {
         renderer.dispose();
@@ -34,28 +45,34 @@ function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused
     }
   }, []);
 
-  useEffect(() => rendererRef.current?.setScene(scene, reducedMotion), [scene, reducedMotion]);
-  useEffect(() => rendererRef.current?.setPaused(paused || reducedMotion), [paused, reducedMotion]);
+  useEffect(() => rendererRef.current?.setScene(scene), [scene]);
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.application-shell');
+    if (!root) return;
+    const updateFade = () => {
+      const fadeDistance = Math.max(1, root.clientHeight * 0.72);
+      rendererRef.current?.setScrollProgress(root.scrollTop / fadeDistance);
+    };
+    root.addEventListener('scroll', updateFade, { passive: true });
+    updateFade();
+    return () => root.removeEventListener('scroll', updateFade);
+  }, []);
+  useEffect(() => {
+    if (paused || reducedMotion) rendererRef.current?.pause();
+    else rendererRef.current?.play();
+  }, [paused, reducedMotion]);
   return <canvas ref={canvasRef} className="ascii-canvas" data-scene={scene} aria-hidden="true" />;
-}
-
-function sceneForLocation(location: ExperienceLocation): SceneKey {
-  const chapterConfig = chapterSceneRegistry[location.chapter];
-  if (location.context && chapterConfig.contextual?.[location.context]) return chapterConfig.contextual[location.context];
-  return chapterConfig.default;
 }
 
 export default function App() {
   const [location, setLocation] = useState<ExperienceLocation>({ chapter: 'home', context: null });
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [mobileFlow, setMobileFlow] = useState(false);
-  const stageRef = useRef<HTMLElement>(null);
-  const editorialRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
   const locationRef = useRef(location);
   const pendingNavCorrectionRef = useRef<number | undefined>(undefined);
   const chapter = chapters.find(item => item.id === location.chapter) ?? chapters[0];
-  const selectedScene = useMemo(() => sceneForLocation(location), [location]);
+  const selectedScene = useMemo(() => chapterScenes[location.chapter], [location.chapter]);
   const activeIndex = chapters.findIndex(item => item.id === location.chapter);
 
   useEffect(() => { locationRef.current = location; }, [location]);
@@ -68,41 +85,35 @@ export default function App() {
     return () => query.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 850px)');
-    const update = () => setMobileFlow(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
   const go = useCallback((id: ChapterKey, behavior: ScrollBehavior = reducedMotion ? 'instant' : 'smooth', correctAfterLayout = false) => {
     window.clearTimeout(pendingNavCorrectionRef.current);
     pendingNavCorrectionRef.current = undefined;
-    const root = mobileFlow ? stageRef.current : editorialRef.current;
-    if (id === 'home' && mobileFlow && root) {
+    const root = shellRef.current;
+    if (id === 'home' && root) {
       root.scrollTo({ top: 0, behavior });
       return;
     }
     const target = document.getElementById(id === 'home' ? 'home-panel' : id);
     if (!root || !target) return;
-    const top = root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    const headerHeight = root.querySelector('.identity')?.getBoundingClientRect().height ?? 0;
+    const top = root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top - headerHeight;
     root.scrollTo({ top: Math.max(0, top), behavior });
-    if (correctAfterLayout && !mobileFlow && id !== 'home') {
+    if (correctAfterLayout && id !== 'home') {
       const delay = reducedMotion ? 50 : asciiMotionConfig.layoutTransitionMs + 100;
       pendingNavCorrectionRef.current = window.setTimeout(() => {
         pendingNavCorrectionRef.current = undefined;
-        const currentRoot = editorialRef.current;
+        const currentRoot = shellRef.current;
         const currentTarget = document.getElementById(id);
         if (!currentRoot || !currentTarget) return;
-        const adjustedTop = currentRoot.scrollTop + currentTarget.getBoundingClientRect().top - currentRoot.getBoundingClientRect().top;
+        const currentHeaderHeight = currentRoot.querySelector('.identity')?.getBoundingClientRect().height ?? 0;
+        const adjustedTop = currentRoot.scrollTop + currentTarget.getBoundingClientRect().top - currentRoot.getBoundingClientRect().top - currentHeaderHeight;
         currentRoot.scrollTo({ top: Math.max(0, adjustedTop), behavior: reducedMotion ? 'instant' : 'smooth' });
       }, delay);
     }
-  }, [mobileFlow, reducedMotion]);
+  }, [reducedMotion]);
 
   useEffect(() => {
-    const root = mobileFlow ? stageRef.current : editorialRef.current;
+    const root = shellRef.current;
     if (!root) return;
     const cancelCorrection = () => {
       window.clearTimeout(pendingNavCorrectionRef.current);
@@ -117,10 +128,32 @@ export default function App() {
       root.removeEventListener('touchstart', cancelCorrection);
       root.removeEventListener('pointerdown', cancelCorrection);
     };
-  }, [mobileFlow]);
+  }, []);
 
   useEffect(() => {
-    const root = mobileFlow ? stageRef.current : editorialRef.current;
+    const root = shellRef.current;
+    if (!root) return;
+    const environment = root.querySelector<HTMLElement>('#about');
+    if (!environment || !('IntersectionObserver' in window)) {
+      environment?.classList.add('is-visible');
+      return;
+    }
+    root.classList.add('has-environment-reveal');
+    const revealObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        environment.classList.add('is-visible');
+        revealObserver.disconnect();
+      }
+    }, { root, rootMargin: '0px 0px -14% 0px', threshold: 0.04 });
+    revealObserver.observe(environment);
+    return () => {
+      revealObserver.disconnect();
+      root.classList.remove('has-environment-reveal');
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = shellRef.current;
     if (!root) return;
     const macroElements = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter]'));
     const contextElements = Array.from(document.querySelectorAll<HTMLElement>('[data-scene-context]'));
@@ -147,7 +180,9 @@ export default function App() {
         if (entry.target.matches('[data-scene-context]')) contextVisible.set(entry.target, entry.isIntersecting);
       }
       const rootRect = root.getBoundingClientRect();
-      const center = rootRect.top + rootRect.height / 2;
+      const headerBottom = root.querySelector('.identity')?.getBoundingClientRect().bottom ?? rootRect.top;
+      const navigationTop = root.querySelector('.nav')?.getBoundingClientRect().top ?? rootRect.bottom;
+      const center = (headerBottom + navigationTop) / 2;
       const selected = selectNearest(macroElements, macroVisible, center);
       const nextChapter = selected?.dataset.chapter as ChapterKey | undefined;
       if (!nextChapter) return;
@@ -191,7 +226,7 @@ export default function App() {
     macroElements.forEach(element => observer.observe(element));
     contextElements.forEach(element => observer.observe(element));
     return () => { observer.disconnect(); window.clearTimeout(contextTimer); };
-  }, [mobileFlow]);
+  }, []);
 
   useEffect(() => {
     const hash = window.location.hash.slice(1) as ChapterKey;
@@ -216,13 +251,13 @@ export default function App() {
   };
 
   const setChapterA11y = (id: ChapterKey) => ({ inert: location.chapter !== id, 'aria-hidden': location.chapter !== id });
-  return <div className="application-shell" style={{ '--layout-transition': `${asciiMotionConfig.layoutTransitionMs}ms`, '--layout-easing': asciiMotionConfig.transitionEasing } as CSSProperties}>
+  return <div className="application-shell" ref={shellRef} style={{ '--layout-transition': `${asciiMotionConfig.layoutTransitionMs}ms`, '--layout-easing': asciiMotionConfig.transitionEasing } as CSSProperties}>
     <header className="identity">
       <a href="#home" onClick={event => onNavigate(event, 'home')} aria-label="Nascimento, início">NASCIMENTO<span className="signal">.</span></a>
       <span className="chapter-count" aria-live="polite">{String(activeIndex + 1).padStart(2, '0')} / 05</span>
     </header>
 
-    <main className={`main-stage${location.chapter === 'home' ? ' is-home' : ''}${mobileFlow ? ' mobile-flow' : ''}`} ref={stageRef}>
+    <main className={`main-stage${location.chapter === 'home' ? ' is-home' : ''}`}>
       <div className="home-leading" data-chapter="home" {...setChapterA11y('home')}>
         <span className="eyebrow">HOME — NASCIMENTO.DEV</span>
         <h1>Software,<br />with purpose.</h1>
@@ -231,6 +266,9 @@ export default function App() {
 
       <section className="art-region" aria-label="Representação ASCII em movimento">
         <AsciiCanvas scene={selectedScene} paused={paused} reducedMotion={reducedMotion} />
+        {selectedScene === 'coffee' && coffeeReferences.length > 0 && <div className="scene-references" aria-hidden="true">
+          {coffeeReferences.map((reference, index) => <span className="scene-reference" key={reference} style={{ '--float-delay': `${index * -0.8}s` } as CSSProperties}>{reference}</span>)}
+        </div>}
         <span className="art-caption">FIG. {String(activeIndex + 1).padStart(2, '0')} · COMPUTATIONAL STUDY</span>
         <div className="art-controls">
           <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? 'Retomar movimento ASCII' : 'Pausar movimento ASCII'}>
@@ -240,7 +278,7 @@ export default function App() {
         </div>
       </section>
 
-      <div className="editorial-scroll" ref={editorialRef}>
+      <div className="editorial-scroll">
         <section id="home-panel" className="home-aside" data-chapter="home" {...setChapterA11y('home')}>
           <span>FULLSTACK ENGINEERING</span>
           <p>Java · Spring Boot<br />Software architecture<br />Systems in production</p>
@@ -309,5 +347,6 @@ export default function App() {
         <span className="bracket" aria-hidden="true">[</span>{item.label}<span className="bracket" aria-hidden="true">]</span>
       </a>)}
     </nav>
+
   </div>;
 }

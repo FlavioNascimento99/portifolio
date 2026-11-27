@@ -1,0 +1,171 @@
+{
+  "dimensions": {
+    "width": 900,
+    "height": 360,
+    "dpr": 1
+  },
+  "errors": [],
+  "results": [
+    {
+      "scene": "torus",
+      "frames": [
+        {
+          "time": 0,
+          "equal": true,
+          "appHash": "53a5339ef88934ba3319ffa8d75cc5e65be846142528f017617b5347c5d9208a",
+          "referenceHash": "53a5339ef88934ba3319ffa8d75cc5e65be846142528f017617b5347c5d9208a"
+        },
+        {
+          "time": 1.5,
+          "equal": true,
+          "appHash": "80cdff20075b8004d26563a3b64d7ab3f8d3f79549640ca0acb14875da7015e5",
+          "referenceHash": "80cdff20075b8004d26563a3b64d7ab3f8d3f79549640ca0acb14875da7015e5"
+        },
+        {
+          "time": 3,
+          "equal": true,
+          "appHash": "0886ae7759252cd0ca9b84254e30429d476c4eb0d13e3d72aa723cebd60d7fe0",
+          "referenceHash": "0886ae7759252cd0ca9b84254e30429d476c4eb0d13e3d72aa723cebd60d7fe0"
+        }
+      ]
+    },
+    {
+      "scene": "arch",
+      "frames": [
+        {
+          "time": 0,
+          "equal": true,
+          "appHash": "94436ceabe37018f1405605848be9f5efd83754981b80d3622e65f9d1e4e5128",
+          "referenceHash": "94436ceabe37018f1405605848be9f5efd83754981b80d3622e65f9d1e4e5128"
+        },
+        {
+          "time": 1.5,
+          "equal": true,
+          "appHash": "470c3ec585e5f809717b23c2896350b30a6647b046c430eb4cd23b8a243477b1",
+          "referenceHash": "470c3ec585e5f809717b23c2896350b30a6647b046c430eb4cd23b8a243477b1"
+        },
+        {
+          "time": 3,
+          "equal": true,
+          "appHash": "ba12f216dc36775e5d423f6f0c2c02ba591a4558363109ae99b4faef9316dcd0",
+          "referenceHash": "ba12f216dc36775e5d423f6f0c2c02ba591a4558363109ae99b4faef9316dcd0"
+        }
+      ]
+    },
+    {
+      "scene": "server",
+      "frames": [
+        {
+          "time": 0,
+          "equal": true,
+          "appHash": "99ae36d0611cec239c487928ba9c7026c35b66fbb59c7906a6663de7bb0023f9",
+          "referenceHash": "99ae36d0611cec239c487928ba9c7026c35b66fbb59c7906a6663de7bb0023f9"
+        },
+        {
+          "time": 1.5,
+          "equal": true,
+          "appHash": "0942b1218f684b349c884b3328e81808323ac23b8ca1c2664b54469088639582",
+          "referenceHash": "0942b1218f684b349c884b3328e81808323ac23b8ca1c2664b54469088639582"
+        },
+        {
+          "time": 3,
+          "equal": true,
+          "appHash": "d57c94a3aca3038514de0bf33e08569c942b8e1c55bb6f3f64e2a3d56f8c3787",
+          "referenceHash": "d57c94a3aca3038514de0bf33e08569c942b8e1c55bb6f3f64e2a3d56f8c3787"
+        }
+      ]
+    },
+    {
+      "scene": "architecture",
+      "frames": [
+        {
+          "time": 0,
+          "equal": true,
+          "appHash": "6cb07bb44d6e6cca0baa948cbb250271841a1c179c1ab1b2172ba633124d9709",
+          "referenceHash": "6cb07bb44d6e6cca0baa948cbb250271841a1c179c1ab1b2172ba633124d9709"
+        },
+        {
+          "time": 1.5,
+          "equal": true,
+          "appHash": "8bdc5e3f34f1abdfe21cffd2273992b4fd8d80184343381ebe092ea33b12d372",
+          "referenceHash": "8bdc5e3f34f1abdfe21cffd2273992b4fd8d80184343381ebe092ea33b12d372"
+        },
+        {
+          "time": 3,
+          "equal": true,
+          "appHash": "ccad863439cdab005732b1f030920b18b67b01abbac4a80781c9201c3b39f4c4",
+          "referenceHash": "ccad863439cdab005732b1f030920b18b67b01abbac4a80781c9201c3b39f4c4"
+        }
+      ]
+    },
+    {
+      "scene": "network",
+      "frames": [
+        {
+          "time": 0,
+          "equal": true,
+          "appHash": "f4bcbbbb292295aa30a6bde7cc43f21b50abc1fccc8641061396494cb0bf9daf",
+          "referenceHash": "f4bcbbbb292295aa30a6bde7cc43f21b50abc1fccc8641061396494cb0bf9daf"
+        },
+        {
+          "time": 1.5,
+          "equal": true,
+          "appHash": "e47f6e37285baec0b0aa528482cf3dea07d834daeae27d7a25045add19ce019d",
+          "referenceHash": "e47f6e37285baec0b0aa528482cf3dea07d834daeae27d7a25045add19ce019d"
+        },
+        {
+          "time": 3,
+          "equal": true,
+          "appHash": "a09aeffea595f502f23d8b21b405f1e5326be06d2aeda743c55b2efbf64ad91b",
+          "referenceHash": "a09aeffea595f502f23d8b21b405f1e5326be06d2aeda743c55b2efbf64ad91b"
+        }
+      ]
+    },
+    {
+      "scene": "coffee",
+      "frames": [
+        {
+          "time": 0,
+          "equal": true,
+          "appHash": "648f86b27e7c434307e6d9730625def6aa5f31929d59187c88ebfc2d3635867d",
+          "referenceHash": "648f86b27e7c434307e6d9730625def6aa5f31929d59187c88ebfc2d3635867d"
+        },
+        {
+          "time": 1.5,
+          "equal": true,
+          "appHash": "426568e0f2da3e96d35dde246724a87a5eae0bcd9c58c5fb23dbffbaba966ee7",
+          "referenceHash": "426568e0f2da3e96d35dde246724a87a5eae0bcd9c58c5fb23dbffbaba966ee7"
+        },
+        {
+          "time": 3,
+          "equal": true,
+          "appHash": "4aa2db845c4c866840a79a7ee62bbae19cae0a4e6165ff23d360e7a57605db11",
+          "referenceHash": "4aa2db845c4c866840a79a7ee62bbae19cae0a4e6165ff23d360e7a57605db11"
+        }
+      ]
+    },
+    {
+      "scene": "thinkpad",
+      "frames": [
+        {
+          "time": 0,
+          "equal": true,
+          "appHash": "a6f50d0bfe8b53ecbe840d088f2f28f747762911fe9c5eff72afba726af68abc",
+          "referenceHash": "a6f50d0bfe8b53ecbe840d088f2f28f747762911fe9c5eff72afba726af68abc"
+        },
+        {
+          "time": 1.5,
+          "equal": true,
+          "appHash": "4fc71780709e018ac1dc125e7d8d7846921f9740d2381342f4e38f226fa91166",
+          "referenceHash": "4fc71780709e018ac1dc125e7d8d7846921f9740d2381342f4e38f226fa91166"
+        },
+        {
+          "time": 3,
+          "equal": true,
+          "appHash": "53c991e4685ae6f7e5bfd479c58e043c235dd41679b1e5edddad2d2d988cd20d",
+          "referenceHash": "53c991e4685ae6f7e5bfd479c58e043c235dd41679b1e5edddad2d2d988cd20d"
+        }
+      ]
+    }
+  ]
+}

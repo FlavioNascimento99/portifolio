@@ -75,3 +75,46 @@ Evidências da rodada:
 - [Contact — cena procedural](visual-evidence/alpha-013-contact-desktop.png)
 - [Home mobile — 390×844](visual-evidence/alpha-013-home-mobile.png)
 - [Home — 1024×768](visual-evidence/alpha-013-home-1024.png)
+
+## Revisão das cenas ASCII
+
+Na revisão seguinte, o torus de Home foi mantido inalterado. Os demais geradores foram reconstruídos com pontos próprios, contornos e relações geométricas explícitas: A aberto para Arch, camadas retangulares conectadas para arquitetura, módulos conectados para Spring Boot, grafo de nós/arestas para Projects, baleia com contêineres para Docker, gabinete com bandejas para rack e xícaras com abertura horizontal e vapor para café/Java. A cena Contact também tem alça. O renderer mantém apenas a amostra mais próxima em cada célula ASCII nessas cenas opacas; o torus continua no pipeline original de profundidade.
+
+Formas planas usam oscilação angular limitada para não girarem de perfil e perderem leitura. Estruturas tridimensionais mantêm movimentos próprios. As capturas abaixo foram feitas após a troca de cena e a conclusão da transição, no Chrome a 1440×900; não houve erro no console.
+
+- [Arch Linux](visual-evidence/model-review-arch-linux.png)
+- [Arquitetura em camadas](visual-evidence/model-review-layered-structure.png)
+- [Java](visual-evidence/model-review-java.png)
+- [Spring Boot](visual-evidence/model-review-spring-boot.png)
+- [Docker](visual-evidence/model-review-docker.png)
+- [Rack de servidores](visual-evidence/model-review-server-rack.png)
+- [Rede computacional](visual-evidence/model-review-computational-network.png)
+- [Café](visual-evidence/model-review-coffee.png)
+
+São estudos geométricos ASCII, não cópias de logotipos vetoriais nem malhas 3D de produto. O grafo e a xícara continuam estilizados; uma próxima passada de arte pode aumentar a semelhança sem alterar o sistema de renderização.
+
+## Motor de referência canônico
+
+`ascii-reference/ascii-engine.mjs` passa a ser a fonte canônica do renderizador e das sete cenas aprovadas. A implementação anterior em `lib/ascii-renderer.ts` e seus geradores foram preservados no repositório, mas não são mais usados pelo palco. O motor novo é inicializado uma vez por montagem do canvas persistente; mudanças de capítulo chamam `setScene`, e o desmontar chama `dispose`. O contrato e os parâmetros de comparação estão em [ascii-reference/INTEGRATION.md](ascii-reference/INTEGRATION.md).
+
+Mapeamento: Home → torus, About → Arch, Engineering → architecture, Projects → network, Contact → coffee. Server e ThinkPad também estão disponíveis no motor. O contrato não prevê morphing; mudanças de cena usam a ativação direta da cena de referência.
+
+A comparação foi feita no Chrome com canvas de 900 × 360 CSS px, DPR 1, fonte genérica `monospace` e os valores de referência (speed 1.6, scale 0.85, glyph 7, ambient 0.28). Nos sete modelos, os pixels renderizados foram idênticos nos tempos de animação 0, 1.5 e 3 segundos. As capturas integradas estão em `visual-evidence/canonical-*.png`, e os hashes/comparação em `visual-evidence/canonical-parity.json`. As capturas isoladas estão em `visual-evidence/reference-*.png`.
+
+## Scroll, interação e transições
+
+O shell da aplicação agora é o único scroll root nativo; a rolagem foi verificada sobre arte, texto, header e navbar. Header e navbar permanecem sticky, a arte fica sticky no palco desktop e retorna ao fluxo vertical no mobile. O canvas responde a clique e arraste de mouse com ajuste de yaw/pitch; eventos de toque não são capturados, para preservar scroll vertical nativo.
+
+Durante uma mudança de cena com movimento ativo, os pontos ASCII se espalham em 3D e se reorganizam na próxima geometria. Uma mudança durante outra transição começa na nuvem visível atual. Pausa e `prefers-reduced-motion` fazem a troca sem animação. Capturas da transição Torus → Arch: [fragmentos](visual-evidence/fragment-transition-mid.png) e [cena formada](visual-evidence/fragment-transition-end.png).
+
+Capturas do layout com o scroll global: [Home](visual-evidence/global-scroll-home.png) e [About](visual-evidence/global-scroll-about.png).
+
+## ThinkPad na Home e xícara inspirada na marca Java
+
+A Home agora seleciona o ThinkPad procedural fornecido, mantendo-o no canvas persistente. Após revisão do enquadramento, sua projeção foi reduzida de 2.65 para 1.45; depois recebeu ajuste para 1.65 para equilibrar escala e definição ASCII. A oscilação ficou mais suave: yaw `-0.48 + 0.12·sin(t·0.22)` e pitch `0.32 + 0.04·sin(t·0.18)`. Os parâmetros são exclusivos dessa cena; as demais preservam seus movimentos.
+
+A cena Contact foi alterada para uma xícara convencional aberta, com corpo afunilado, borda, superfície do café e alça lateral. O vapor ASCII ganhou uma terceira trilha vermelha e maior opacidade. Referências flutuantes a Java, Spring Boot, Spring Security, PostgreSQL, REST APIs e Docker vêm da experiência Freelancer já descrita no repositório; são texto HTML decorativo ao redor do canvas, com movimento discreto e desativado em `prefers-reduced-motion`.
+
+Na otimização de transições, a coordenada de profundidade do ponto e a normal da superfície passaram a usar variáveis distintas. Isso preserva o depth buffer e evita que detalhes do teclado atravessem a tela ou o chassi conforme o ângulo. A redução de amostras permanece temporária: ao fim da transição, o motor restaura todos os pontos do modelo.
+
+Validação desta alteração: `npm run build` concluiu e `git diff --check` não apontou whitespace inválido. O Docker `portifolio-dev` permaneceu ativo em `localhost:3002`. A captura automatizada no Chrome headless não foi concluída neste ambiente (uma tentativa reportou múltiplos alvos e a execução isolada excedeu 30 segundos); portanto, não afirmo validação visual ou equivalência por screenshot nesta rodada.
