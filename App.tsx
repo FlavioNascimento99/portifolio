@@ -3,6 +3,8 @@ import { ABOUT_TEXT, EXPERIENCES, GITHUB_LINKS, PROJECTS, SKILLS } from './const
 import { asciiMotionConfig } from './lib/ascii-motion';
 import { createAsciiEngine } from './ascii-reference/ascii-engine.mjs';
 import { type ChapterKey } from './lib/ascii-scenes';
+import type { Project } from './types';
+import { ProjectCaseStudyModal } from './components/common/ProjectCaseStudyModal';
 import './index.css';
 
 const chapters: { id: ChapterKey; label: string; title: string; note: string }[] = [
@@ -29,12 +31,20 @@ const coffeeReferences = EXPERIENCES.find(experience => experience.company === '
 function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused: boolean; reducedMotion: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<AsciiEngine | null>(null);
+  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     try {
-      const renderer = createAsciiEngine(canvas, { initialScene: scene, speed: 1.6, scale: 0.85, glyph: 7, ambient: 0.28 });
+      const renderer = createAsciiEngine(canvas, {
+        initialScene: scene,
+        speed: 1.6,
+        scale: 0.85,
+        glyph: 7,
+        ambient: 0.28,
+        transitionSeconds: asciiMotionConfig.sceneTransitionMs / 1000,
+      });
       rendererRef.current = renderer;
       return () => {
         renderer.dispose();
@@ -46,9 +56,32 @@ function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused
   }, []);
 
   useEffect(() => {
-    if (scene === 'thinkpad' || scene === 'arch') return;
+    const canvas = canvasRef.current;
+    const root = canvas?.closest<HTMLElement>('.application-shell');
+    if (!canvas || !root || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    }, { root, threshold: 0.01 });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (scene === 'thinkpad' || scene === 'arch') {
+      const root = canvasRef.current?.closest<HTMLElement>('.application-shell');
+      const about = root?.querySelector<HTMLElement>('#about');
+      if (root && about) {
+        const rootRect = root.getBoundingClientRect();
+        const aboutTop = root.scrollTop + about.getBoundingClientRect().top - rootRect.top;
+        const headerHeight = root.querySelector('.identity')?.getBoundingClientRect().height ?? 0;
+        const start = Math.max(0, aboutTop - root.clientHeight);
+        const end = Math.max(start + 1, aboutTop - headerHeight);
+        if (root.scrollTop > start && root.scrollTop < end) return;
+      }
+    }
     rendererRef.current?.setScene(scene);
-  }, [scene]);
+  }, [scene, reducedMotion]);
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.application-shell');
     const about = root?.querySelector<HTMLElement>('#about');
@@ -92,9 +125,9 @@ function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused
     };
   }, []);
   useEffect(() => {
-    if (paused || reducedMotion) rendererRef.current?.pause();
+    if (paused || reducedMotion || !isVisible) rendererRef.current?.pause();
     else rendererRef.current?.play();
-  }, [paused, reducedMotion]);
+  }, [paused, reducedMotion, isVisible]);
   return <canvas ref={canvasRef} className="ascii-canvas" data-scene={scene} aria-hidden="true" />;
 }
 
@@ -102,6 +135,7 @@ export default function App() {
   const [location, setLocation] = useState<ExperienceLocation>({ chapter: 'home', context: null });
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [caseStudyProject, setCaseStudyProject] = useState<Project | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const locationRef = useRef(location);
   const pendingNavCorrectionRef = useRef<number | undefined>(undefined);
@@ -353,15 +387,20 @@ export default function App() {
 
         <section id="projects" className="content-section projects" data-chapter="projects" {...setChapterA11y('projects')}>
           <div className="section-label">03 / SELECTED WORK</div>
-          <div><h2>Projects</h2>{PROJECTS.map((project, index) => <article className="project" key={project.id}>
-            <span className="project-num">{String(index + 1).padStart(2, '0')}</span>
-            <div><h3>{project.title}</h3><p>{project.description}</p><div className="tech">{project.techStack.join(' · ')}</div>
-              {project.access ? <span className="private">{project.access.note}</span> : <div className="project-links">
-                {project.link && <a href={project.link} target="_blank" rel="noreferrer">Visit project ↗</a>}
-                {GITHUB_LINKS[project.id] && <a href={GITHUB_LINKS[project.id]} target="_blank" rel="noreferrer">Source ↗</a>}
-              </div>}
-            </div>
-          </article>)}</div>
+          <div className="projects-content">
+            <h2>Projects</h2>
+            {PROJECTS.map((project, index) => <article className="project" key={project.id}>
+              <span className="project-num">{String(index + 1).padStart(2, '0')}</span>
+              <div><h3>{project.title}</h3><p>{project.description}</p><div className="tech">{project.techStack.join(' · ')}</div>
+                {project.access && <span className="private">{project.access.note}</span>}
+                <div className="project-links">
+                  {!project.access && project.link && <a href={project.link} target="_blank" rel="noreferrer">Visit project ↗</a>}
+                  {!project.access && GITHUB_LINKS[project.id] && <a href={GITHUB_LINKS[project.id]} target="_blank" rel="noreferrer">Source ↗</a>}
+                  {project.caseStudyPopup && <button className="project-case-open" type="button" onClick={() => setCaseStudyProject(project)}>Ver estudo ↗</button>}
+                </div>
+              </div>
+            </article>)}
+          </div>
         </section>
 
         <section id="contact" className="content-section contact" data-chapter="contact" {...setChapterA11y('contact')}>
@@ -387,6 +426,8 @@ export default function App() {
         <span className="chapter-rail-line" aria-hidden="true" />
       </a>)}
     </nav>
+
+    <ProjectCaseStudyModal project={caseStudyProject} onClose={() => setCaseStudyProject(null)} />
 
   </div>;
 }

@@ -25,6 +25,17 @@ export const PROJECTS: Project[] = [
     link:         "https://pipeboard.oflavionascimento.space",
     description:  "Board kanban self-hosted, alternativa ao Padlet, em que pessoas e agentes de IA trabalham nos mesmos cards via MCP e REST, com atualização em tempo real e webhooks assinados para avisar outros sistemas.",
     fullDescription: "Pipeboard nasceu para substituir o Padlet como lista de tarefas compartilhada entre mim e meus agentes. Roda inteiro em Cloudflare Workers com um único Durable Object como fonte da verdade, em SQLite, o que elimina servidor e banco para operar. Cada board tem colunas, projetos coloridos, checklist e comentários; o owner convida membros por link de uso único e controla papéis. Agentes conectam por um servidor MCP com token próprio e agem como o usuário que os criou, criando cards, movendo, comentando e até arquivando projetos. Toda mutação é transmitida por WebSocket para os clientes abertos e enfileirada como webhook assinado com HMAC, numa fila persistente processada pelo alarm do Durable Object, com reentrega em backoff e entrega at-least-once. O frontend em React, TanStack Query e dnd-kit segue uma linguagem neo-brutalista com modo escuro.",
+    caseStudyPopup: {
+      problem: "Pessoas e agentes de IA precisavam colaborar nos mesmos boards, com o mesmo estado e sem depender de atualizações manuais ou ferramentas separadas.",
+      idea: "Tratar o board como uma fonte compartilhada da verdade e oferecer as mesmas operações para pessoas, agentes e sistemas integrados.",
+      solution: "Uma aplicação Kanban em Cloudflare Workers combina Durable Objects e SQLite para manter o estado, MCP e REST para operar os cards, WebSocket para sincronizar as telas e webhooks assinados para avisar outros sistemas.",
+      architecture: [
+        { label: "Participantes", nodes: ["Pessoas", "Agentes de IA"] },
+        { label: "Acesso", nodes: ["Aplicação web", "MCP", "API REST"] },
+        { label: "Estado compartilhado", nodes: ["Cloudflare Workers", "Durable Objects + SQLite"] },
+        { label: "Distribuição", nodes: ["WebSocket em tempo real", "Webhooks assinados"] },
+      ],
+    },
     techStack:    [
                     "TypeScript",
                     "Cloudflare Workers",
@@ -37,28 +48,6 @@ export const PROJECTS: Project[] = [
                     "WebSocket",
                     "Vitest",
                   ],
-    media: [
-      {
-        type: 'image',
-        url: '/assets/projects/pipeboard/inicio.png',
-        alt: 'Pipeboard: página inicial com as pendências de cada board por coluna e projeto'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/pipeboard/card.png',
-        alt: 'Pipeboard: card aberto com editor Markdown e comentários'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/pipeboard/configuracoes.png',
-        alt: 'Pipeboard: configurações com tema e passo a passo para conectar um agent via MCP'
-      },
-      {
-        type: 'image',
-        url: '/assets/projects/pipeboard/login.png',
-        alt: 'Pipeboard: tela de login'
-      }
-    ],
     color:        "bg-neo-green"
   },
   {
@@ -125,8 +114,20 @@ export const PROJECTS: Project[] = [
     id:           5,
     title:        "Plataforma de Campanhas",
     subtitle:     "Orquestracao multicanal de contato com clientes",
-    description:  "Sistema que dispara e acompanha campanhas de contato em email, RCS/SMS e chamada de voz com IA, ancoradas em datas contratuais de cada cliente.",
+    description:  "Plataforma de campanhas multicanal por e-mail, RCS/SMS e WhatsApp, com jornadas ancoradas em datas contratuais, métricas de engajamento e encaminhamento de leads ao CRM.",
     fullDescription: "PROBLEMA — o contato com a base era manual e reativo: cada janela contratual exigia alguem lembrar, montar a lista e disparar. RESTRICAO — mensagem entregue nao volta atras, e nao existe ambiente de teste que fale com cliente real. DECISAO — monolito modular em arquitetura hexagonal: o dominio nao conhece provedor nenhum, cada canal e um adapter atras de uma porta, e a composicao acontece num unico ponto, o que permitiu adicionar canal sem tocar na regra de negocio. MECANISMO — dois trilhos convivem: uma sequencia de toques em datas fixas relativas ao vencimento, e uma cadencia secundaria que dispara na abertura do email e encadeia email, RCS e uma chamada com IA ao longo de sete dias. API e worker sao entrypoints separados com deploy independente, e a fila roda em pg-boss sobre o proprio Postgres. TRADE-OFF — abri mao de um broker dedicado para nao operar mais uma peca de infra; em troca, a campanha modelo fica permanentemente pausada e campanhas reais nascem de uma copia, para que nenhum disparo aconteca por acidente.",
+    caseStudyPopup: {
+      problem: "O contato precisa acontecer em momentos diferentes para cada cliente. A reação de cada pessoa deve mudar os próximos passos, e um descadastro precisa interromper a jornada em todos os canais.",
+      idea: "Organizar a comunicação como uma jornada guiada por uma data âncora, com caminhos condicionais conforme o engajamento.",
+      solution: "Um motor agenda campanhas de e-mail, RCS/SMS e WhatsApp, recebe eventos de engajamento e encaminha leads qualificados ao CRM. Voz está documentada, mas aparece como desativada no sistema original.",
+      architecture: [
+        { label: "Planejamento", nodes: ["Equipe", "Construtor de jornadas"] },
+        { label: "Audiência", nodes: ["Listas de contatos", "Data âncora por cliente"] },
+        { label: "Orquestração", nodes: ["API", "Motor de jornadas", "Workers"] },
+        { label: "Canais", nodes: ["E-mail", "RCS / SMS", "WhatsApp", "Voz · desativada"] },
+        { label: "Retorno", nodes: ["Engajamento + métricas", "Leads → Bitrix24"] },
+      ],
+    },
     techStack:    [
                     "TypeScript",
                     "Fastify",
@@ -165,10 +166,21 @@ export const PROJECTS: Project[] = [
   },
   {
     id:           7,
-    title:        "VoiceX",
-    subtitle:     "Chamadas de voz sobre WhatsApp controladas por API",
-    description:  "Motor de chamadas que origina e conduz audio por WhatsApp via API REST, com o audio trafegando por WebSocket ate um agente de IA.",
+    title:        "Central de Voz e Mensagens",
+    subtitle:     "Chamadas e conversas de WhatsApp em linhas compartilhadas",
+    description:  "Plataforma para equipes comerciais com inbox de WhatsApp, chamadas de saída, gravações, transcrições, métricas e integração com CRM.",
     fullDescription: "PROBLEMA — a operacao dependia de um trunk SIP contratado para falar com o cliente, com custo fixo e uma stack de telefonia inteira para manter. RESTRICAO — o canal de destino nao oferece API de voz publica, e as credenciais de sessao sao insubstituiveis: perder o arquivo significa perder o numero. DECISAO — abandonar SIP e originar a chamada por HTTP, mantendo o audio num WebSocket separado do controle, o que deixou o motor de chamada independente de quem consome o audio do outro lado. MECANISMO — quatro entregaveis independentes (servidor, adaptador para a plataforma de agentes, painel e automacao de backup), audio fixado em PCM 16 bits mono a 16 kHz por imposicao do transporte, e schema idempotente que se aplica sozinho a cada boot sob advisory lock, dispensando ferramenta de migracao. TRADE-OFF — a dependencia de WhatsApp e vendorizada com correcoes locais e carrega um binario WASM, o que prende a imagem a uma base glibc e a um teto alto de memoria; em troca, o custo de telefonia saiu da conta.",
+    caseStudyPopup: {
+      problem: "As ligações e conversas ficam espalhadas pelos celulares individuais, sem histórico compartilhado, gravações, métricas ou registro organizado no CRM.",
+      idea: "Transformar cada número da equipe em uma linha compartilhada e oferecer o mesmo núcleo de comunicação para vendedores, sistemas e agentes de voz.",
+      solution: "Um painel e uma API coordenam o inbox de WhatsApp e chamadas de saída. O áudio trafega em tempo real; gravações, transcrições e eventos ficam disponíveis para operação e integração com o CRM.",
+      architecture: [
+        { label: "Operação", nodes: ["Equipe comercial", "CRM / integrações"] },
+        { label: "Acesso", nodes: ["Painel web", "API REST"] },
+        { label: "Central compartilhada", nodes: ["Linhas WhatsApp", "Inbox", "Motor de chamadas"] },
+        { label: "Áudio e registro", nodes: ["WebSocket de áudio", "Gravações + transcrições", "Bitrix24"] },
+      ],
+    },
     techStack:    [
                     "TypeScript",
                     "WebSocket",

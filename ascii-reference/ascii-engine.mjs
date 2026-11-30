@@ -5,7 +5,7 @@ export const SCENES=['torus','arch','server','architecture','network','coffee','
 export function createAsciiEngine(c, options={}) {
  const ctx=c.getContext('2d'); if(!ctx) throw Error('Canvas 2D unavailable');
  const config={speed:1.6,scale:.85,glyph:7,ambient:.28,motion:'native',...options};
- const motionConfig={transitionSeconds:1.15,fragmentSpread:.72,fragmentDim:.48,dragSensitivity:.003,dragPitchLimit:1.25,transitionCellRatio:.65,maxTransitionPoints:14000,minTransitionPoints:3500};
+ const motionConfig={transitionSeconds:options.transitionSeconds??1.15,fragmentSpread:.72,fragmentDim:.48,dragSensitivity:.003,dragPitchLimit:1.25,transitionCellRatio:.65,maxTransitionPoints:14000,minTransitionPoints:3500};
  const TAU=Math.PI*2,points=[]; const initialScene=SCENES.indexOf(options.initialScene??'torus'); let active=initialScene<0?0:initialScene,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=0,raf=0,disposed=false,transition=null,dragging=false,dragPointer=null,dragX=0,dragY=0,pointerX=0,pointerY=0;
  function point(x,y,z,nx,ny,nz,material=1,red=false,group=0){points.push([x,y,z,nx,ny,nz,material,red,1,group]);}
  function surface(fn,nu=100,nv=55,material=1){for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){let u=i/nu,v=j/nv,p=fn(u,v),a=fn(u+.0001,v),b=fn(u,v+.0001);let ax=a[0]-p[0],ay=a[1]-p[1],az=a[2]-p[2],bx=b[0]-p[0],by=b[1]-p[1],bz=b[2]-p[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,L=Math.hypot(nx,ny,nz)||1;point(...p,nx/L,ny/L,nz/L,material);}}

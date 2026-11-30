@@ -1,7 +1,7 @@
 export const asciiMotionConfig = {
   speedMultiplier: 1.6,
   modelScale: 0.75,
-  sceneTransitionMs: 760,
+  sceneTransitionMs: 680,
   layoutTransitionMs: 460,
   transitionEasing: 'cubic-bezier(.22,.7,.2,1)',
   rotation: {

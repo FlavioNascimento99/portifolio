@@ -12,6 +12,12 @@ export interface Project {
   subtitle?: string;
   techStack: string[];
   media?: ProjectMedia[];
+  caseStudyPopup?: {
+    problem: string;
+    idea: string;
+    solution: string;
+    architecture: { label: string; nodes: string[] }[];
+  };
   link?: string;
   access?: ProjectAccess;
   color: string; // Tailwind color class for bg
