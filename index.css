@@ -61,6 +61,14 @@ button { color: inherit; font: inherit; }
   letter-spacing: .05em;
 }
 .signal { color: var(--color-signal); }
+.identity-meta { display: flex; align-items: center; gap: clamp(14px, 2vw, 26px); }
+.language-toggle { display: flex; align-items: center; color: var(--color-muted); font: 11px 'Geist Mono', monospace; letter-spacing: .04em; }
+.language-toggle::before { content: '['; color: var(--color-subtle); }
+.language-toggle::after { content: ']'; color: var(--color-subtle); }
+.language-toggle button { border: 0; padding: 4px 3px; background: transparent; color: var(--color-muted); font: inherit; cursor: pointer; }
+.language-toggle button + button::before { content: '/'; margin-right: 6px; color: var(--color-subtle); }
+.language-toggle button.is-active { color: var(--color-signal); }
+.language-toggle button:focus-visible { outline: 1px solid var(--color-signal); outline-offset: 2px; }
 .chapter-count, .eyebrow, .home-aside > span, .art-caption, .section-label,
 .nav, .art-controls, .experience > span, .project-num, .tech, footer, .private {
   font-family: 'Geist Mono', monospace;

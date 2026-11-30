@@ -3,25 +3,27 @@ import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import type { Project } from '../../types';
+import { UI_COPY, type Locale } from '../../lib/translations';
 
 interface ProjectCaseStudyModalProps {
   project: Project | null;
+  locale: Locale;
   onClose: () => void;
 }
 
-const caseSections = [
-  { key: 'problem', index: '01', title: 'Problema' },
-  { key: 'idea', index: '02', title: 'Ideia' },
-  { key: 'solution', index: '03', title: 'Solução' },
-] as const;
-
-export function ProjectCaseStudyModal({ project, onClose }: ProjectCaseStudyModalProps) {
+export function ProjectCaseStudyModal({ project, locale, onClose }: ProjectCaseStudyModalProps) {
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const [isClosing, setIsClosing] = useState(false);
   const reduceMotion = useReducedMotion();
   const caseStudy = project?.caseStudyPopup;
+  const copy = UI_COPY[locale];
+  const caseSections = [
+    { key: 'problem', index: '01', title: copy.modal.sections[0] },
+    { key: 'idea', index: '02', title: copy.modal.sections[1] },
+    { key: 'solution', index: '03', title: copy.modal.sections[2] },
+  ] as const;
   const isOpen = Boolean(project && caseStudy);
   const motionDuration = reduceMotion ? 0.01 : 0.28;
 
@@ -109,12 +111,12 @@ export function ProjectCaseStudyModal({ project, onClose }: ProjectCaseStudyModa
       >
         <header className="project-case-header">
           <div>
-            <span>PROJECT FILE / {String(project.id).padStart(2, '0')}</span>
-            <span className="project-case-status">{project.access ? 'PRIVATE SYSTEM' : 'CASE STUDY'}</span>
+            <span>{copy.modal.fileLabel} / {String(project.id).padStart(2, '0')}</span>
+            <span className="project-case-status">{project.access ? copy.modal.privateSystem : copy.modal.caseStudy}</span>
           </div>
-          <button ref={closeButtonRef} type="button" className="project-case-close" onClick={requestClose} aria-label="Fechar estudo de caso">
+          <button ref={closeButtonRef} type="button" className="project-case-close" onClick={requestClose} aria-label={copy.modal.closeAria}>
             <X size={18} aria-hidden="true" />
-            <span>FECHAR</span>
+            <span>{copy.modal.close}</span>
           </button>
         </header>
 
@@ -139,10 +141,10 @@ export function ProjectCaseStudyModal({ project, onClose }: ProjectCaseStudyModa
             </div>
           </div>
 
-          <div className="project-case-architecture" aria-label={`Estrutura do ${project.title}`}>
+          <div className="project-case-architecture" aria-label={`${copy.modal.architecture}: ${project.title}`}>
             <div className="project-case-architecture-heading">
-              <span>STRUCTURE / FLOW</span>
-              <h3>Arquitetura do projeto</h3>
+              <span>{copy.modal.flow}</span>
+              <h3>{copy.modal.architecture}</h3>
             </div>
             <div className="project-case-flow">
               {caseStudy.architecture.map((stage, index) => <div className="project-case-flow-item" key={stage.label}>

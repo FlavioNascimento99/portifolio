@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { ABOUT_TEXT, EXPERIENCES, GITHUB_LINKS, PROJECTS, SKILLS } from './constants';
+import { EXPERIENCES, GITHUB_LINKS, PROJECTS, SKILLS } from './constants';
 import { asciiMotionConfig } from './lib/ascii-motion';
 import { createAsciiEngine } from './ascii-reference/ascii-engine.mjs';
 import { type ChapterKey } from './lib/ascii-scenes';
 import type { Project } from './types';
 import { ProjectCaseStudyModal } from './components/common/ProjectCaseStudyModal';
+import { ABOUT_COPY, EXPERIENCE_COPY, SKILL_CATEGORY_COPY, UI_COPY, localizeProject, type Locale } from './lib/translations';
 import './index.css';
 
 const chapters: { id: ChapterKey; label: string; title: string; note: string }[] = [
@@ -28,20 +29,26 @@ const chapterScenes: Record<ChapterKey, SceneKey> = {
 };
 const coffeeReferences = EXPERIENCES.find(experience => experience.company === 'Freelancer')?.techStack.slice(0, 6) ?? [];
 
+function getInitialLocale(): Locale {
+  try {
+    return window.localStorage.getItem('portfolio-language') === 'en' ? 'en' : 'pt';
+  } catch {
+    return 'pt';
+  }
+}
+
 function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused: boolean; reducedMotion: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<AsciiEngine | null>(null);
-  const [isVisible, setIsVisible] = useState(true);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     try {
       const renderer = createAsciiEngine(canvas, {
         initialScene: scene,
-        speed: 1.6,
+        speed: asciiMotionConfig.speedMultiplier,
         scale: 0.85,
-        glyph: 7,
+        glyph: 6,
         ambient: 0.28,
         transitionSeconds: asciiMotionConfig.sceneTransitionMs / 1000,
       });
@@ -53,18 +60,6 @@ function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused
     } catch (error) {
       console.error('Falha ao iniciar o palco ASCII:', error);
     }
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const root = canvas?.closest<HTMLElement>('.application-shell');
-    if (!canvas || !root || !('IntersectionObserver' in window)) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      setIsVisible(entry.isIntersecting);
-    }, { root, threshold: 0.01 });
-    observer.observe(canvas);
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -125,9 +120,9 @@ function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused
     };
   }, []);
   useEffect(() => {
-    if (paused || reducedMotion || !isVisible) rendererRef.current?.pause();
+    if (paused || reducedMotion) rendererRef.current?.pause();
     else rendererRef.current?.play();
-  }, [paused, reducedMotion, isVisible]);
+  }, [paused, reducedMotion]);
   return <canvas ref={canvasRef} className="ascii-canvas" data-scene={scene} aria-hidden="true" />;
 }
 
@@ -135,6 +130,7 @@ export default function App() {
   const [location, setLocation] = useState<ExperienceLocation>({ chapter: 'home', context: null });
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [locale, setLocale] = useState<Locale>(getInitialLocale);
   const [caseStudyProject, setCaseStudyProject] = useState<Project | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const locationRef = useRef(location);
@@ -142,8 +138,17 @@ export default function App() {
   const chapter = chapters.find(item => item.id === location.chapter) ?? chapters[0];
   const selectedScene = useMemo(() => chapterScenes[location.chapter], [location.chapter]);
   const activeIndex = chapters.findIndex(item => item.id === location.chapter);
+  const copy = UI_COPY[locale];
 
   useEffect(() => { locationRef.current = location; }, [location]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === 'pt' ? 'pt-BR' : 'en';
+    document.title = copy.pageTitle;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = copy.pageDescription;
+    try { window.localStorage.setItem('portfolio-language', locale); } catch { /* Language still works for this visit. */ }
+  }, [copy.pageDescription, copy.pageTitle, locale]);
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -321,113 +326,121 @@ export default function App() {
   const setChapterA11y = (id: ChapterKey) => ({ inert: location.chapter !== id, 'aria-hidden': location.chapter !== id });
   return <div className="application-shell" ref={shellRef} style={{ '--layout-transition': `${asciiMotionConfig.layoutTransitionMs}ms`, '--layout-easing': asciiMotionConfig.transitionEasing } as CSSProperties}>
     <header className="identity">
-      <a href="#home" onClick={event => onNavigate(event, 'home')} aria-label="Nascimento, início">NASCIMENTO<span className="signal">.</span></a>
-      <span className="chapter-count" aria-live="polite">{String(activeIndex + 1).padStart(2, '0')} / 05</span>
+      <a href="#home" onClick={event => onNavigate(event, 'home')} aria-label={copy.brandHome}>NASCIMENTO<span className="signal">.</span></a>
+      <div className="identity-meta">
+        <div className="language-toggle" role="group" aria-label={copy.languageLabel}>
+          {(['en', 'pt'] as const).map(language => <button key={language} type="button" aria-pressed={locale === language} className={locale === language ? 'is-active' : ''} onClick={() => setLocale(language)}>{language}</button>)}
+        </div>
+        <span className="chapter-count" aria-live="polite">{String(activeIndex + 1).padStart(2, '0')} / 05</span>
+      </div>
     </header>
 
     <main className={`main-stage${location.chapter === 'home' ? ' is-home' : ''}`}>
       <div className="home-leading" data-chapter="home" {...setChapterA11y('home')}>
-        <span className="eyebrow">HOME — NASCIMENTO.DEV</span>
-        <h1>Software,<br />with purpose.</h1>
-        <p>Desenvolvedor de software fullstack.</p>
+        <span className="eyebrow">{copy.homeEyebrow}</span>
+        <h1>{copy.heroLine1}<br />{copy.heroLine2}</h1>
+        <p>{copy.heroDescription}</p>
       </div>
 
-      <section className="art-region" aria-label="Representação ASCII em movimento">
+      <section className="art-region" aria-label={copy.artLabel}>
         <AsciiCanvas scene={selectedScene} paused={paused} reducedMotion={reducedMotion} />
         {selectedScene === 'coffee' && coffeeReferences.length > 0 && <div className="scene-references" aria-hidden="true">
           {coffeeReferences.map((reference, index) => <span className="scene-reference" key={reference} style={{ '--float-delay': `${index * -0.8}s` } as CSSProperties}>{reference}</span>)}
         </div>}
-        <span className="art-caption">FIG. {String(activeIndex + 1).padStart(2, '0')} · COMPUTATIONAL STUDY</span>
+        <span className="art-caption">FIG. {String(activeIndex + 1).padStart(2, '0')} · {copy.figure}</span>
         <div className="art-controls">
-          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? 'Retomar movimento ASCII' : 'Pausar movimento ASCII'}>
-            {paused ? 'RESUME MOTION' : 'PAUSE MOTION'}
+          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? copy.resume : copy.pause}>
+            {paused ? copy.resume : copy.pause}
           </button>
-          {reducedMotion && <span>REDUCED MOTION</span>}
+          {reducedMotion && <span>{copy.reducedMotion}</span>}
         </div>
       </section>
 
       <div className="editorial-scroll">
         <section id="home-panel" className="home-aside" data-chapter="home" {...setChapterA11y('home')}>
-          <span>FULLSTACK ENGINEERING</span>
-          <p>Java · Spring Boot<br />Software architecture<br />Systems in production</p>
+          <span>{copy.homeAsideTitle}</span>
+          <p>{copy.homeAsideLines.map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</p>
         </section>
 
         <section id="about" className="content-section" data-chapter="about" {...setChapterA11y('about')}>
-          <div className="section-label">01 / ABOUT</div>
+          <div className="section-label">{copy.aboutLabel}</div>
           <div>
-            <h2>The environment</h2>
-            {ABOUT_TEXT.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-            <h3>Experiência</h3>
+            <h2>{copy.aboutTitle}</h2>
+            {ABOUT_COPY[locale].map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            <h3>{copy.experienceTitle}</h3>
             {EXPERIENCES.map(experience => <article className="experience" key={experience.id}>
-              <span>{experience.period}</span>
-              <div><h4>{experience.role} · {experience.company}</h4><p>{experience.summary}</p></div>
+              <span>{EXPERIENCE_COPY[locale][experience.id]?.period ?? experience.period}</span>
+              <div><h4>{EXPERIENCE_COPY[locale][experience.id]?.role ?? experience.role} · {experience.company}</h4><p>{EXPERIENCE_COPY[locale][experience.id]?.summary ?? experience.summary}</p></div>
             </article>)}
           </div>
         </section>
 
         <section id="engineering" className="content-section" data-chapter="engineering" {...setChapterA11y('engineering')}>
-          <div className="section-label">02 / ENGINEERING</div>
+          <div className="section-label">{copy.engineeringLabel}</div>
           <div>
             <div className="scene-context" data-scene-context="architecture">
-              <h2>Beneath the surface</h2>
-              <p>Ferramentas são escolhas a serviço do problema. Meu trabalho atravessa interfaces, serviços e infraestrutura, com atenção à arquitetura e ao que acontece depois do deploy.</p>
+              <h2>{copy.engineeringTitle}</h2>
+              <p>{copy.engineeringDescription}</p>
             </div>
             <div className="scene-context" data-scene-context="backend">
-              {SKILLS.slice(0, 2).map(skill => <div className="skill-row" key={skill.category}><span>{skill.category.replace(/\.\.\.$/, '')}</span><p>{skill.items.join(' · ')}</p></div>)}
+              {SKILLS.slice(0, 2).map(skill => <div className="skill-row" key={skill.category}><span>{SKILL_CATEGORY_COPY[locale][SKILLS.indexOf(skill)]}</span><p>{skill.items.join(' · ')}</p></div>)}
             </div>
             <div className="scene-context" data-scene-context="applications">
-              {SKILLS.slice(2, 3).map(skill => <div className="skill-row" key={skill.category}><span>{skill.category.replace(/\.\.\.$/, '')}</span><p>{skill.items.join(' · ')}</p></div>)}
+              {SKILLS.slice(2, 3).map(skill => <div className="skill-row" key={skill.category}><span>{SKILL_CATEGORY_COPY[locale][SKILLS.indexOf(skill)]}</span><p>{skill.items.join(' · ')}</p></div>)}
             </div>
             <div className="scene-context" data-scene-context="containers">
-              {SKILLS.slice(3).map(skill => <div className="skill-row" key={skill.category}><span>{skill.category.replace(/\.\.\.$/, '')}</span><p>{skill.items.join(' · ')}</p></div>)}
+              {SKILLS.slice(3).map(skill => <div className="skill-row" key={skill.category}><span>{SKILL_CATEGORY_COPY[locale][SKILLS.indexOf(skill)]}</span><p>{skill.items.join(' · ')}</p></div>)}
             </div>
-            <div className="scene-context" data-scene-context="infrastructure"><h3>Experiência em produção</h3><p>Deploy, automação e manutenção fazem parte do ciclo de desenvolvimento descrito na trajetória profissional.</p></div>
+            <div className="scene-context" data-scene-context="infrastructure"><h3>{copy.productionTitle}</h3><p>{copy.productionDescription}</p></div>
           </div>
         </section>
 
         <section id="projects" className="content-section projects" data-chapter="projects" {...setChapterA11y('projects')}>
-          <div className="section-label">03 / SELECTED WORK</div>
+          <div className="section-label">{copy.projectsLabel}</div>
           <div className="projects-content">
-            <h2>Projects</h2>
-            {PROJECTS.map((project, index) => <article className="project" key={project.id}>
+            <h2>{copy.projectsTitle}</h2>
+            {PROJECTS.map((sourceProject, index) => {
+              const project = localizeProject(sourceProject, locale);
+              return <article className="project" key={project.id}>
               <span className="project-num">{String(index + 1).padStart(2, '0')}</span>
               <div><h3>{project.title}</h3><p>{project.description}</p><div className="tech">{project.techStack.join(' · ')}</div>
                 {project.access && <span className="private">{project.access.note}</span>}
                 <div className="project-links">
-                  {!project.access && project.link && <a href={project.link} target="_blank" rel="noreferrer">Visit project ↗</a>}
-                  {!project.access && GITHUB_LINKS[project.id] && <a href={GITHUB_LINKS[project.id]} target="_blank" rel="noreferrer">Source ↗</a>}
-                  {project.caseStudyPopup && <button className="project-case-open" type="button" onClick={() => setCaseStudyProject(project)}>Ver estudo ↗</button>}
+                  {!project.access && project.link && <a href={project.link} target="_blank" rel="noreferrer">{copy.visitProject}</a>}
+                  {!project.access && GITHUB_LINKS[project.id] && <a href={GITHUB_LINKS[project.id]} target="_blank" rel="noreferrer">{copy.source}</a>}
+                  {project.caseStudyPopup && <button className="project-case-open" type="button" onClick={() => setCaseStudyProject(sourceProject)}>{copy.viewCase}</button>}
                 </div>
               </div>
-            </article>)}
+              </article>;
+            })}
           </div>
         </section>
 
         <section id="contact" className="content-section contact" data-chapter="contact" {...setChapterA11y('contact')}>
-          <div className="section-label">04 / CONTACT</div>
-          <div><h2>After hours</h2><p>Uma boa conversa pode ser o começo de algo interessante.</p>
+          <div className="section-label">{copy.contactLabel}</div>
+          <div><h2>{copy.contactTitle}</h2><p>{copy.contactDescription}</p>
             <a href="mailto:contato.nascimento.dev@gmail.com">contato.nascimento.dev@gmail.com ↗</a>
             <a href="https://github.com/FlavioNascimento99" target="_blank" rel="noreferrer">GitHub ↗</a>
             <a href="https://www.linkedin.com/in/0xnascimento/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
           </div>
         </section>
-        <footer>© {new Date().getFullYear()} FLAVIO NASCIMENTO <span>NASCIMENTO.DEV — ALPHA 0.1.3</span></footer>
+        <footer>© {new Date().getFullYear()} FLAVIO NASCIMENTO <span>{copy.footer}</span></footer>
       </div>
     </main>
 
-    <nav className="nav" aria-label="Navegação principal">
+    <nav className="nav" aria-label={copy.primaryNavigation}>
       {chapters.map(item => <a key={item.id} href={`#${item.id}`} aria-current={location.chapter === item.id ? 'page' : undefined} onClick={event => onNavigate(event, item.id)}>
-        <span className="bracket" aria-hidden="true">[</span>{item.label}<span className="bracket" aria-hidden="true">]</span>
+        <span className="bracket" aria-hidden="true">[</span>{copy.nav[item.id]}<span className="bracket" aria-hidden="true">]</span>
       </a>)}
     </nav>
 
-    <nav className="chapter-rail" aria-label="Navegação por sessão">
-      {chapters.map(item => <a key={item.id} href={`#${item.id}`} aria-label={`Ir para ${item.label}`} aria-current={location.chapter === item.id ? 'step' : undefined} onClick={event => onNavigate(event, item.id)}>
+    <nav className="chapter-rail" aria-label={copy.chapterNavigation}>
+      {chapters.map(item => <a key={item.id} href={`#${item.id}`} aria-label={`${copy.goTo} ${copy.nav[item.id]}`} aria-current={location.chapter === item.id ? 'step' : undefined} onClick={event => onNavigate(event, item.id)}>
         <span className="chapter-rail-line" aria-hidden="true" />
       </a>)}
     </nav>
 
-    <ProjectCaseStudyModal project={caseStudyProject} onClose={() => setCaseStudyProject(null)} />
+    <ProjectCaseStudyModal project={caseStudyProject ? localizeProject(caseStudyProject, locale) : null} locale={locale} onClose={() => setCaseStudyProject(null)} />
 
   </div>;
 }
