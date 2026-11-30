@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="trackpoint" cx="34%" cy="24%" r="72%">
-      <stop offset="0" stop-color="#ff6a5f" />
-      <stop offset=".42" stop-color="#e2231a" />
-      <stop offset="1" stop-color="#8f160f" />
+    <radialGradient id="red-ball" cx="32%" cy="24%" r="76%">
+      <stop offset="0" stop-color="#ff7168" />
+      <stop offset=".48" stop-color="#e2231a" />
+      <stop offset="1" stop-color="#a01812" />
     </radialGradient>
   </defs>
-  <circle cx="32" cy="32" r="30" fill="#101010" />
-  <ellipse cx="32" cy="36" rx="16" ry="13" fill="#050505" opacity=".75" />
-  <path d="M17 31.5c0-8.5 6.7-14.5 15-14.5s15 6 15 14.5c0 6-6.7 12.5-15 12.5s-15-6.5-15-12.5Z" fill="url(#trackpoint)" />
-  <path d="M22 27c2-4.6 6.1-7.1 10.8-7.1" fill="none" stroke="#ff9a91" stroke-linecap="round" stroke-width="2" opacity=".7" />
+  <circle cx="32" cy="34" r="22" fill="#050505" opacity=".8" />
+  <circle cx="32" cy="30" r="21" fill="url(#red-ball)" />
+  <ellipse cx="25" cy="22" rx="5" ry="2.5" fill="#ffb0aa" opacity=".7" />
 </svg>
