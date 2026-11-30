@@ -13,7 +13,7 @@ export function buildThinkPad(point) {
         const p = [x, y, z], n = [0, 0, 0];
         p[axis] += s * dims[axis] / 2; p[a] += (i / na - .5) * dims[a]; p[b] += (j / nb - .5) * dims[b]; n[axis] = s;
         if (transform) transform(p, n);
-        point(...p, ...n, mat, red);
+        point(...p, ...n, mat, red, transform ? 1 : 0);
       }
     }
   }

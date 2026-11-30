@@ -45,17 +45,51 @@ function AsciiCanvas({ scene, paused, reducedMotion }: { scene: SceneKey; paused
     }
   }, []);
 
-  useEffect(() => rendererRef.current?.setScene(scene), [scene]);
+  useEffect(() => {
+    if (scene === 'thinkpad' || scene === 'arch') return;
+    rendererRef.current?.setScene(scene);
+  }, [scene]);
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.application-shell');
-    if (!root) return;
-    const updateFade = () => {
-      const fadeDistance = Math.max(1, root.clientHeight * 0.72);
-      rendererRef.current?.setScrollProgress(root.scrollTop / fadeDistance);
+    const about = root?.querySelector<HTMLElement>('#about');
+    if (!root || !about) return;
+    let frame = 0;
+    let transitionActive = false;
+    const updateTransition = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rootRect = root.getBoundingClientRect();
+        const aboutTop = root.scrollTop + about.getBoundingClientRect().top - rootRect.top;
+        const headerHeight = root.querySelector('.identity')?.getBoundingClientRect().height ?? 0;
+        const start = Math.max(0, aboutTop - root.clientHeight);
+        const end = Math.max(start + 1, aboutTop - headerHeight);
+        const progress = Math.max(0, Math.min(1, (root.scrollTop - start) / (end - start)));
+        const stage = root.querySelector<HTMLElement>('.main-stage');
+        const homeLeading = root.querySelector<HTMLElement>('.home-leading');
+        const artShare = 48 + (36 - 48) * progress;
+        const editorialShare = 25 + (64 - 25) * progress;
+        if (stage) stage.style.gridTemplateColumns = `minmax(0, ${27 * (1 - progress)}fr) minmax(0, ${artShare}fr) minmax(0, ${editorialShare}fr)`;
+        if (homeLeading) homeLeading.style.opacity = String(1 - progress);
+        if (root.scrollTop <= start) {
+          if (transitionActive) rendererRef.current?.setSceneProgress('thinkpad', 'arch', 0);
+          transitionActive = false;
+          return;
+        }
+        if (root.scrollTop <= end) {
+          transitionActive = true;
+          rendererRef.current?.setSceneProgress('thinkpad', 'arch', progress);
+          return;
+        }
+        if (transitionActive) rendererRef.current?.setSceneProgress('thinkpad', 'arch', 1);
+        transitionActive = false;
+      });
     };
-    root.addEventListener('scroll', updateFade, { passive: true });
-    updateFade();
-    return () => root.removeEventListener('scroll', updateFade);
+    root.addEventListener('scroll', updateTransition, { passive: true });
+    updateTransition();
+    return () => {
+      cancelAnimationFrame(frame);
+      root.removeEventListener('scroll', updateTransition);
+    };
   }, []);
   useEffect(() => {
     if (paused || reducedMotion) rendererRef.current?.pause();
@@ -345,6 +379,12 @@ export default function App() {
     <nav className="nav" aria-label="Navegação principal">
       {chapters.map(item => <a key={item.id} href={`#${item.id}`} aria-current={location.chapter === item.id ? 'page' : undefined} onClick={event => onNavigate(event, item.id)}>
         <span className="bracket" aria-hidden="true">[</span>{item.label}<span className="bracket" aria-hidden="true">]</span>
+      </a>)}
+    </nav>
+
+    <nav className="chapter-rail" aria-label="Navegação por sessão">
+      {chapters.map(item => <a key={item.id} href={`#${item.id}`} aria-label={`Ir para ${item.label}`} aria-current={location.chapter === item.id ? 'step' : undefined} onClick={event => onNavigate(event, item.id)}>
+        <span className="chapter-rail-line" aria-hidden="true" />
       </a>)}
     </nav>
 
